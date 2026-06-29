@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AdaptaAI — Materiales para Necesidades Especiales</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',system-ui,sans-serif;background:#f5f7f2;min-height:100vh;color:#1f2d1f}
+
+/* HEADER */
+.app-header{background:linear-gradient(135deg,#2d5a3d 0%,#4a7c59 100%);padding:2rem 1.5rem 3.5rem;position:relative;overflow:hidden}
+.app-header::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,0.06)}
+.app-header::after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:40px;background:#f5f7f2;clip-path:ellipse(55% 100% at 50% 100%)}
+.header-icon{width:60px;height:60px;background:rgba(255,255,255,0.18);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:1.7rem;color:#fff;flex-shrink:0}
+
+/* STEPS */
+.steps-bar{display:flex;align-items:center;margin:2rem auto 1.5rem;max-width:700px;padding:0 1.5rem}
+.step-item{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1}
+.step-circle{width:42px;height:42px;border-radius:50%;border:2px solid #c8dcc0;background:#fff;display:flex;align-items:center;justify-content:center;font-size:0.85rem;font-weight:700;color:#8aaa80;transition:all .3s;z-index:1}
+.step-circle.active{border-color:#4a7c59;background:#4a7c59;color:#fff;box-shadow:0 0 0 4px rgba(74,124,89,0.18)}
+.step-circle.done{border-color:#4a7c59;background:#4a7c59;color:#fff}
+.step-label{font-size:0.7rem;font-weight:700;color:#8aaa80;text-align:center;white-space:nowrap;letter-spacing:0.02em}
+.step-label.active{color:#4a7c59}
+.step-connector{flex:1;height:2px;background:#c8dcc0;margin-bottom:22px;transition:background .3s}
+.step-connector.done{background:#4a7c59}
+
+/* CARDS */
+.card{background:#fff;border-radius:22px;padding:2rem;box-shadow:0 2px 16px rgba(45,90,61,0.08);border:1px solid #e2edd8}
+.form-label{font-size:0.75rem;font-weight:800;color:#5a7a5a;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.4rem;display:block}
+input[type="text"],input[type="password"],textarea,select{width:100%;border:1.5px solid #c8dcc0;border-radius:10px;padding:.65rem .9rem;font-family:inherit;font-size:.92rem;color:#1f2d1f;background:#f9fbf7;outline:none;transition:border-color .2s,box-shadow .2s}
+input:focus,textarea:focus,select:focus{border-color:#4a7c59;box-shadow:0 0 0 3px rgba(74,124,89,0.12);background:#fff}
+
+/* NEE GRID */
+.nee-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:.7rem;margin-bottom:1.5rem}
+.nee-card{border:2px solid #e2edd8;border-radius:16px;padding:.9rem .8rem;cursor:pointer;transition:all .2s;display:flex;flex-direction:column;align-items:center;gap:.4rem;text-align:center;background:#f9fbf7;position:relative}
+.nee-card:hover{border-color:#4a7c59;background:#f0f7f0;transform:translateY(-2px)}
+.nee-card.active{border-color:var(--nee-color,#4a7c59);background:var(--nee-bg,#edf7ee);box-shadow:0 0 0 3px rgba(74,124,89,0.15)}
+.nee-card .nee-icon{font-size:1.8rem;line-height:1}
+.nee-card .nee-name{font-size:0.8rem;font-weight:800;color:#2d5a3d;line-height:1.2}
+.nee-card .nee-sub{font-size:0.68rem;color:#7a9a7a;line-height:1.3}
+.nee-card .nee-check{position:absolute;top:8px;right:8px;width:18px;height:18px;border-radius:50%;background:var(--nee-color,#4a7c59);color:#fff;display:none;align-items:center;justify-content:center;font-size:0.6rem}
+.nee-card.active .nee-check{display:flex}
+
+/* INPUT TABS */
+.input-tabs{display:flex;border:1.5px solid #c8dcc0;border-radius:12px;overflow:hidden;margin-bottom:1.2rem}
+.input-tab{flex:1;padding:.65rem .5rem;border:none;background:#f9fbf7;font-family:inherit;font-size:.82rem;font-weight:700;color:#7a9a7a;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:.35rem}
+.input-tab:not(:last-child){border-right:1.5px solid #c8dcc0}
+.input-tab.active{background:#4a7c59;color:#fff}
+.input-tab:hover:not(.active){background:#edf7ee;color:#4a7c59}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed #b0cca8;border-radius:14px;padding:2rem 1.5rem;text-align:center;cursor:pointer;transition:all .25s;background:#f9fbf7;position:relative}
+.upload-zone:hover,.upload-zone.dragover{border-color:#4a7c59;background:#edf7ee}
+.upload-zone.has-file{border-color:#4a7c59;background:#edf7ee;border-style:solid}
+.upload-zone input[type="file"]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+
+/* PROMPT EDITOR */
+.prompt-editor-wrap{border:1.5px solid #c8dcc0;border-radius:14px;overflow:hidden}
+.prompt-editor-header{background:#f0f7f0;padding:.6rem 1rem;display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid #c8dcc0}
+.prompt-editor-header span{font-size:.78rem;font-weight:800;color:#4a7c59;letter-spacing:.04em;text-transform:uppercase}
+#promptEditor{width:100%;border:none;padding:1rem;font-family:'JetBrains Mono',monospace;font-size:.8rem;line-height:1.65;color:#1f2d1f;background:#fff;outline:none;resize:vertical;min-height:160px}
+
+/* BUTTONS */
+.btn-primary{background:#4a7c59;color:#fff;border:none;border-radius:12px;padding:.8rem 1.8rem;font-family:inherit;font-size:.95rem;font-weight:800;cursor:pointer;transition:background .2s,transform .1s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-primary:hover{background:#2d5a3d}
+.btn-primary:disabled{background:#a0c0a0;cursor:not-allowed;transform:none}
+.btn-secondary{background:transparent;color:#4a7c59;border:2px solid #4a7c59;border-radius:12px;padding:.72rem 1.4rem;font-family:inherit;font-size:.88rem;font-weight:800;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-secondary:hover{background:#edf7ee}
+.btn-ghost{background:transparent;color:#7a9a7a;border:none;border-radius:10px;padding:.5rem .9rem;font-family:inherit;font-size:.83rem;font-weight:700;cursor:pointer;transition:color .2s;display:inline-flex;align-items:center;gap:.4rem}
+.btn-ghost:hover{color:#4a7c59}
+.btn-danger{background:#c0392b;color:#fff;border:none;border-radius:12px;padding:.8rem 1.8rem;font-family:inherit;font-size:.95rem;font-weight:800;cursor:pointer;transition:background .2s;display:inline-flex;align-items:center;gap:.5rem}
+.btn-danger:hover{background:#a93226}
+
+/* PROGRESS */
+.progress-track{height:7px;background:#e2edd8;border-radius:99px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#4a7c59,#7ab88a);border-radius:99px;transition:width .4s ease}
+
+/* RESULT SECTIONS */
+.result-section{margin-bottom:1.5rem;padding:1.2rem 1.4rem;border-radius:14px;border-left:4px solid #4a7c59;background:#f9fbf7}
+.result-section-title{font-size:.75rem;font-weight:800;color:#4a7c59;letter-spacing:.07em;text-transform:uppercase;margin-bottom:.7rem;display:flex;align-items:center;gap:.4rem}
+.result-content{font-size:.92rem;line-height:1.8;color:#1f2d1f;white-space:pre-wrap}
+.result-section.visual{border-left-color:#7b68ee;background:#f7f6ff}
+.result-section.visual .result-section-title{color:#7b68ee}
+.result-section.actividades{border-left-color:#e67e22;background:#fff8f2}
+.result-section.actividades .result-section-title{color:#e67e22}
+
+/* CHIP */
+.chip{display:inline-flex;align-items:center;gap:4px;background:#edf7ee;color:#4a7c59;border-radius:99px;padding:3px 10px;font-size:.78rem;font-weight:700}
+
+/* SPINNER */
+@keyframes spin{to{transform:rotate(360deg)}}
+.spinner{width:20px;height:20px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:#2d5a3d;color:#fff;padding:.7rem 1.2rem;border-radius:12px;font-size:.88rem;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.15);z-index:9999;transform:translateY(120%);transition:transform .3s ease;display:flex;align-items:center;gap:.5rem}
+.toast.show{transform:translateY(0)}
+.toast.error{background:#c0392b}
+.toast.success{background:#1a6b3c}
+
+/* PANEL */
+.panel{display:none}
+.panel.active{display:block}
+
+/* CUSTOM NEE */
+.custom-nee-wrap{border:1.5px solid #c8dcc0;border-radius:12px;overflow:hidden;margin-top:.8rem}
+.custom-nee-header{background:#f0f7f0;padding:.5rem 1rem;font-size:.75rem;font-weight:800;color:#4a7c59;letter-spacing:.05em;text-transform:uppercase;border-bottom:1.5px solid #c8dcc0}
+
+@media(max-width:600px){
+  .nee-grid{grid-template-columns:repeat(2,1fr)}
+  .card{padding:1.2rem}
+  .step-label{font-size:.6rem}
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div style="max-width:700px;margin:0 auto;display:flex;align-items:center;gap:1rem;">
+    <div class="header-icon"><i class="fa-solid fa-universal-access"></i></div>
+    <div>
+      <h1 style="font-size:1.65rem;font-weight:800;color:#fff;margin:0;letter-spacing:-.02em;">AdaptaAI</h1>
+      <p style="color:#a8d4b8;font-size:.85rem;margin:.2rem 0 0;">Adapta materiales educativos a cualquier necesidad especial</p>
+    </div>
+  </div>
+</header>
+
+<!-- STEPS -->
+<div class="steps-bar">
+  <div class="step-item">
+    <div class="step-circle active" id="sc1"><i class="fa-solid fa-heart-pulse" style="font-size:.8rem;"></i></div>
+    <span class="step-label active" id="sl1">Necesidad</span>
+  </div>
+  <div class="step-connector" id="con1"></div>
+  <div class="step-item">
+    <div class="step-circle" id="sc2"><i class="fa-solid fa-file-arrow-up" style="font-size:.8rem;"></i></div>
+    <span class="step-label" id="sl2">Material</span>
+  </div>
+  <div class="step-connector" id="con2"></div>
+  <div class="step-item">
+    <div class="step-circle" id="sc3"><i class="fa-solid fa-wand-magic-sparkles" style="font-size:.8rem;"></i></div>
+    <span class="step-label" id="sl3">Adaptación</span>
+  </div>
+</div>
+
+<main style="max-width:700px;margin:0 auto;padding:0 1.5rem 3rem;">
+
+  <!-- ── PANEL 1: NECESIDAD ── -->
+  <div class="panel active" id="panel1">
+    <div class="card">
+      <h2 style="font-size:1.05rem;font-weight:800;margin:0 0 .3rem;color:#2d5a3d;">
+        <i class="fa-solid fa-heart-pulse" style="margin-right:.5rem;color:#4a7c59;"></i>¿Para qué necesidad especial?
+      </h2>
+      <p style="font-size:.84rem;color:#7a9a7a;margin:0 0 1.4rem;">Selecciona el perfil del estudiante. El prompt se ajustará automáticamente, y podrás editarlo antes de adaptar.</p>
+
+      <div class="nee-grid" id="neeGrid">
+        <div class="nee-card" onclick="selNEE(this,'tdah')" style="--nee-color:#e67e22;--nee-bg:#fff8f2;" data-nee="tdah">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">⚡</div>
+          <div class="nee-name">TDAH</div>
+          <div class="nee-sub">Déficit de atención e hiperactividad</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'visual')" style="--nee-color:#8e44ad;--nee-bg:#f9f0ff;" data-nee="visual">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">👁️</div>
+          <div class="nee-name">Discapacidad visual</div>
+          <div class="nee-sub">Baja visión o ceguera</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'dislexia')" style="--nee-color:#2980b9;--nee-bg:#f0f7ff;" data-nee="dislexia">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">📖</div>
+          <div class="nee-name">Dislexia</div>
+          <div class="nee-sub">Dificultades en lectura y escritura</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'intelectual')" style="--nee-color:#27ae60;--nee-bg:#f0fff4;" data-nee="intelectual">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">🌱</div>
+          <div class="nee-name">Discapacidad intelectual</div>
+          <div class="nee-sub">Ligera / moderada</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'tea')" style="--nee-color:#f39c12;--nee-bg:#fffbf0;" data-nee="tea">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">🧩</div>
+          <div class="nee-name">TEA</div>
+          <div class="nee-sub">Trastorno del Espectro Autista</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'auditiva')" style="--nee-color:#16a085;--nee-bg:#f0fffe;" data-nee="auditiva">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">👂</div>
+          <div class="nee-name">Discapacidad auditiva</div>
+          <div class="nee-sub">Sordera o hipoacusia</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'lectoescritura')" style="--nee-color:#c0392b;--nee-bg:#fff5f5;" data-nee="lectoescritura">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">✏️</div>
+          <div class="nee-name">Dificultades lectoescritoras</div>
+          <div class="nee-sub">Retraso lector / escritor</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'altas')" style="--nee-color:#8e44ad;--nee-bg:#fdf0ff;" data-nee="altas">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">🚀</div>
+          <div class="nee-name">Altas capacidades</div>
+          <div class="nee-sub">Superdotación / talento</div>
+        </div>
+        <div class="nee-card" onclick="selNEE(this,'personalizado')" style="--nee-color:#4a7c59;--nee-bg:#edf7ee;" data-nee="personalizado" id="cardPersonalizado">
+          <div class="nee-check"><i class="fa-solid fa-check"></i></div>
+          <div class="nee-icon">⚙️</div>
+          <div class="nee-name">Otra / Personalizado</div>
+          <div class="nee-sub">Define tú la necesidad</div>
+        </div>
+      </div>
+
+      <!-- Descripción NEE personalizado -->
+      <div id="customNEEWrap" style="display:none;margin-bottom:1.2rem;">
+        <label class="form-label">Describe la necesidad especial</label>
+        <input type="text" id="customNEEDesc" placeholder="Ej. Discalculia, parálisis cerebral leve, síndrome de Down…" oninput="actualizarPromptCustom()">
+      </div>
+
+      <!-- Nivel educativo -->
+      <div style="margin-bottom:1.2rem;">
+        <label class="form-label">Nivel educativo del estudiante</label>
+        <input type="text" id="nivelEducativo" placeholder="Ej. 2º de Bachillerato, Grado universitario en Biología, FP Grado Medio…">
+      </div>
+
+      <!-- Editor de prompt -->
+      <div style="margin-bottom:1.5rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.5rem;">
+          <label class="form-label" style="margin:0;">Instrucciones de adaptación (editable)</label>
+          <button class="btn-ghost" style="font-size:.75rem;padding:.3rem .6rem;" onclick="resetPrompt()">
+            <i class="fa-solid fa-rotate-left"></i> Restablecer
+          </button>
+        </div>
+        <div class="prompt-editor-wrap">
+          <div class="prompt-editor-header">
+            <span id="promptNEELabel">Selecciona una necesidad para cargar el prompt</span>
+            <span style="font-size:.7rem;color:#7a9a7a;font-weight:600;">Puedes editarlo libremente</span>
+          </div>
+          <textarea id="promptEditor" placeholder="Selecciona primero una necesidad especial…"></textarea>
+        </div>
+        <p style="font-size:.74rem;color:#7a9a7a;margin:.4rem 0 0;display:flex;align-items:center;gap:.3rem;">
+          <i class="fa-solid fa-circle-info"></i>
+          El JSON de salida debe mantener las claves: texto_adaptado, explicaciones_visuales, actividades.
+        </p>
+      </div>
+
+      <!-- API Key -->
+      <div style="margin-bottom:1.5rem;">
+        <label class="form-label">Clave API OpenAI</label>
+        <div style="position:relative;">
+          <input type="password" id="apiKey" placeholder="sk-..." style="padding-right:2.8rem;">
+          <button onclick="toggleApiKey()" style="position:absolute;right:.8rem;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#7a9a7a;font-size:.9rem;">
+            <i class="fa-regular fa-eye" id="eyeIcon"></i>
+          </button>
+        </div>
+        <p style="font-size:.73rem;color:#7a9a7a;margin:.35rem 0 0;display:flex;align-items:center;gap:.3rem;">
+          <i class="fa-solid fa-lock" style="font-size:.68rem;"></i> Guardada localmente, nunca se comparte.
+        </p>
+      </div>
+
+      <button class="btn-primary" onclick="irPaso2()" style="width:100%;">
+        Siguiente — Subir material <i class="fa-solid fa-arrow-right"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ── PANEL 2: MATERIAL ── -->
+  <div class="panel" id="panel2">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;">
+        <h2 style="font-size:1.05rem;font-weight:800;margin:0;color:#2d5a3d;">
+          <i class="fa-solid fa-file-arrow-up" style="margin-right:.5rem;color:#4a7c59;"></i>Sube el material original
+        </h2>
+        <button class="btn-ghost" onclick="irPaso1()"><i class="fa-solid fa-arrow-left"></i> Atrás</button>
+      </div>
+
+      <!-- Badge NEE seleccionada -->
+      <div id="neeBadge" style="background:#edf7ee;border-radius:10px;padding:.65rem 1rem;margin-bottom:1.3rem;font-size:.85rem;color:#2d5a3d;display:flex;align-items:center;gap:.5rem;font-weight:700;">
+        <i class="fa-solid fa-user-check"></i><span id="neeBadgeText"></span>
+      </div>
+
+      <!-- Tabs de entrada -->
+      <div class="input-tabs">
+        <button class="input-tab active" id="tabPDF" onclick="setInputMode('pdf')">
+          <i class="fa-solid fa-file-pdf"></i> PDF
+        </button>
+        <button class="input-tab" id="tabWord" onclick="setInputMode('word')">
+          <i class="fa-solid fa-file-word"></i> Word
+        </button>
+        <button class="input-tab" id="tabTexto" onclick="setInputMode('texto')">
+          <i class="fa-solid fa-keyboard"></i> Pegar texto
+        </button>
+      </div>
+
+      <!-- PDF / Word upload -->
+      <div id="modeFile">
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="materialFile" accept=".pdf,.docx,.doc,.txt" onchange="onFileSelected(this)">
+          <div id="uploadContent">
+            <i class="fa-solid fa-cloud-arrow-up" style="font-size:2.2rem;color:#a0c0a0;margin-bottom:.8rem;display:block;"></i>
+            <p style="font-weight:800;color:#4a7c59;margin:0 0 .3rem;">Arrastra aquí el documento</p>
+            <p style="font-size:.8rem;color:#7a9a7a;margin:0;">o haz clic para seleccionar</p>
+            <p style="font-size:.73rem;color:#b0c8b0;margin:.5rem 0 0;" id="fileHint">PDF o Word (.docx) · máx. 10 MB</p>
+          </div>
+        </div>
+        <div id="fileInfo" style="display:none;margin-top:.9rem;padding:.7rem 1rem;background:#edf7ee;border-radius:10px;align-items:center;gap:.8rem;font-size:.87rem;">
+          <i class="fa-solid fa-file-lines" style="color:#4a7c59;font-size:1.1rem;"></i>
+          <div>
+            <div id="fileName" style="font-weight:700;color:#1f2d1f;"></div>
+            <div id="fileSize" style="color:#7a9a7a;font-size:.78rem;"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pegar texto -->
+      <div id="modeTexto" style="display:none;">
+        <label class="form-label">Pega aquí el texto del material original</label>
+        <textarea id="textoInput" rows="12" placeholder="Pega aquí el contenido del documento: teoría, ejercicios, instrucciones…&#10;&#10;AdaptaAI mantendrá la estructura de títulos y apartados."></textarea>
+        <p style="font-size:.73rem;color:#7a9a7a;margin:.35rem 0 0;" id="charCount">0 caracteres</p>
+      </div>
+
+      <!-- Extracción progress -->
+      <div id="extractProgress" style="display:none;margin-top:1.2rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:.4rem;font-size:.8rem;color:#5a7a5a;">
+          <span id="extractStatus">Extrayendo texto…</span><span id="extractPct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="extractBar" style="width:0%"></div></div>
+      </div>
+
+      <div style="margin-top:1.4rem;">
+        <button class="btn-primary" id="btnAdaptar" onclick="procesarMaterial()" style="width:100%;">
+          <i class="fa-solid fa-wand-magic-sparkles"></i> Adaptar material
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── PANEL 3: RESULTADO ── -->
+  <div class="panel" id="panel3">
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.4rem;flex-wrap:wrap;gap:.5rem;">
+        <h2 style="font-size:1.05rem;font-weight:800;margin:0;color:#2d5a3d;">
+          <i class="fa-solid fa-wand-magic-sparkles" style="margin-right:.5rem;color:#4a7c59;"></i>Material adaptado
+        </h2>
+        <div style="display:flex;gap:.5rem;flex-wrap:wrap;">
+          <button class="btn-ghost" onclick="irPaso2()"><i class="fa-solid fa-arrow-left"></i> Atrás</button>
+          <button class="btn-secondary" onclick="regenerar()"><i class="fa-solid fa-rotate-right"></i> Regenerar</button>
+        </div>
+      </div>
+
+      <!-- Generating -->
+      <div id="generatingState" style="text-align:center;padding:3rem 1rem;">
+        <div style="width:64px;height:64px;border-radius:50%;background:#edf7ee;display:flex;align-items:center;justify-content:center;margin:0 auto 1rem;">
+          <i class="fa-solid fa-brain" style="font-size:1.5rem;color:#4a7c59;"></i>
+        </div>
+        <p style="font-weight:800;color:#4a7c59;margin:0 0 .4rem;font-size:1rem;">Adaptando el material…</p>
+        <p style="font-size:.82rem;color:#7a9a7a;margin:0;" id="genStep">Analizando la estructura del documento</p>
+        <div class="progress-track" style="max-width:260px;margin:1rem auto 0;">
+          <div class="progress-fill" id="genBar" style="width:8%;"></div>
+        </div>
+      </div>
+
+      <!-- Result content -->
+      <div id="resultContent" style="display:none;">
+        <div id="neeResultBadge" style="background:#edf7ee;border-radius:10px;padding:.6rem 1rem;margin-bottom:1.3rem;font-size:.83rem;color:#2d5a3d;display:flex;align-items:center;gap:.5rem;font-weight:700;">
+          <i class="fa-solid fa-user-check"></i><span id="neeResultText"></span>
+        </div>
+
+        <div id="resultBody"></div>
+
+        <!-- Export -->
+        <div style="border-top:1.5px solid #e2edd8;padding-top:1.2rem;margin-top:1.5rem;display:flex;gap:.8rem;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="exportarWord()" id="btnWord">
+            <i class="fa-solid fa-file-word"></i> Descargar Word
+          </button>
+          <button class="btn-danger" onclick="exportarPDF()" id="btnPDF">
+            <i class="fa-solid fa-file-pdf"></i> Descargar PDF
+          </button>
+          <button class="btn-ghost" onclick="copiarTexto()">
+            <i class="fa-regular fa-copy"></i> Copiar texto
+          </button>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:1.2rem;">
+      <button class="btn-ghost" onclick="nuevaAdaptacion()"><i class="fa-solid fa-plus"></i> Nueva adaptación</button>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"><i class="fa-solid fa-circle-check"></i><span id="toastMsg"></span></div>
+
+<script src="https://unpkg.com/docx@8.5.0/build/index.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<script>
+// ─── CONFIG PDF.JS ────────────────────────────────────────────────────────────
+pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ─── STATE ────────────────────────────────────────────────────────────────────
+let neeActiva = null;
+let inputMode = 'pdf';
+let textoMaterial = '';
+let resultadoAdaptacion = null;
+let selectedFile = null;
+
+// ─── PROMPTS POR NEE ─────────────────────────────────────────────────────────
+const NEE_META = {
+  tdah:          { label:'TDAH', icon:'⚡', color:'#e67e22' },
+  visual:        { label:'Discapacidad visual', icon:'👁️', color:'#8e44ad' },
+  dislexia:      { label:'Dislexia', icon:'📖', color:'#2980b9' },
+  intelectual:   { label:'Discapacidad intelectual', icon:'🌱', color:'#27ae60' },
+  tea:           { label:'TEA', icon:'🧩', color:'#f39c12' },
+  auditiva:      { label:'Discapacidad auditiva', icon:'👂', color:'#16a085' },
+  lectoescritura:{ label:'Dificultades lectoescritoras', icon:'✏️', color:'#c0392b' },
+  altas:         { label:'Altas capacidades', icon:'🚀', color:'#8e44ad' },
+  personalizado: { label:'Personalizado', icon:'⚙️', color:'#4a7c59' }
+};
+
+const PROMPTS = {
+  tdah:`Eres un experto en adaptación curricular para estudiantes con TDAH (Trastorno por Déficit de Atención e Hiperactividad). Adapta el material educativo siguiendo estas pautas específicas:
+- Divide el texto en párrafos muy cortos (máximo 3-4 líneas)
+- Usa viñetas y listas numeradas en lugar de párrafos largos
+- Destaca en mayúsculas o entre asteriscos las palabras clave más importantes
+- Incluye marcadores visuales como "📌 IMPORTANTE:", "⚡ RECUERDA:", "✅ PASO:"
+- Añade instrucciones muy claras y paso a paso
+- Intercala pausas activas sugeridas: "PAUSA: Repasa lo anterior antes de continuar"
+- Elimina información accesoria; quédate solo con lo esencial
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  visual:`Eres un experto en adaptación curricular para estudiantes con discapacidad visual (baja visión o ceguera). Adapta el material educativo siguiendo estas pautas:
+- Describe con detalle todos los elementos visuales, gráficos, tablas e imágenes que puedan existir en el texto
+- Convierte cualquier información visual en texto lineal descriptivo
+- Usa estructuras semánticas claras: encabezados jerárquicos, listas ordenadas
+- Evita referencias espaciales como "como se ve a la derecha" o "en la figura de arriba"; reemplázalas por descripciones textuales
+- Añade descripciones táctiles o analógicas cuando sea relevante
+- Asegura que toda la información numérica y de tablas se puede leer de forma lineal
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  dislexia:`Eres un experto en adaptación curricular para estudiantes con dislexia. Adapta el material siguiendo estas pautas:
+- Usa frases cortas y directas (máximo 15-18 palabras por frase)
+- Vocabulario sencillo: cuando uses un término técnico, explícalo inmediatamente entre paréntesis
+- Separa bien los párrafos con espacio visual; usa sangría clara
+- Usa listas y viñetas en lugar de texto continuo siempre que sea posible
+- Resalta las palabras clave en MAYÚSCULAS o entre corchetes [TÉRMINO]
+- Numera los pasos o ideas cuando haya secuencias
+- Elimina redundancias y sinónimos innecesarios que confundan
+- Añade al final de cada apartado un "RESUMEN EN UNA FRASE:" con lo esencial
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  intelectual:`Eres un experto en adaptación curricular para estudiantes con discapacidad intelectual ligera o moderada. Adapta el material siguiendo estas pautas:
+- Usa lenguaje sencillo y concreto; evita abstracciones
+- Frases muy cortas con estructura Sujeto-Verbo-Objeto
+- Un solo concepto por párrafo
+- Usa ejemplos del mundo real y cotidiano para explicar conceptos abstractos
+- Añade pictogramas textuales: 🟢 para "bien/correcto", 🔴 para "mal/incorrecto", ⭐ para "importante"
+- Repite los conceptos clave de forma progresiva
+- Convierte los ejercicios en actividades concretas y manipulativas
+- Añade refuerzo positivo en las actividades: "¡Lo has hecho muy bien si...!"
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  tea:`Eres un experto en adaptación curricular para estudiantes con TEA (Trastorno del Espectro Autista). Adapta el material siguiendo estas pautas:
+- Usa lenguaje literal, preciso y sin ambigüedades; evita metáforas, ironías o expresiones figuradas
+- Estructura visual muy clara: título → introducción → desarrollo → conclusión
+- Anticipa siempre lo que va a venir: "En este apartado aprenderás...", "A continuación..."
+- Usa secuencias numeradas y predecibles
+- Evita cambios bruscos de tema sin transición explícita
+- Añade contexto social o de aplicación real cuando el contenido sea abstracto
+- Elimina información irrelevante o anecdótica que pueda distraer
+- Incluye reglas explícitas y claras en las actividades; no dejes nada ambiguo
+- Añade "POR QUÉ ES IMPORTANTE:" al inicio de cada apartado para dar sentido al aprendizaje
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  auditiva:`Eres un experto en adaptación curricular para estudiantes con discapacidad auditiva (sordera o hipoacusia). Adapta el material siguiendo estas pautas:
+- Prioriza la información visual y textual; el contenido debe ser 100% comprensible sin audio
+- Usa un lenguaje claro, directo y visual; evita expresiones que dependan del sonido
+- Añade glosarios de términos técnicos al inicio de cada apartado
+- Usa esquemas, diagramas descritos textualmente y mapas conceptuales en formato de texto
+- Estructura la información con encabezados claros y jerarquía visual
+- Convierte cualquier referencia auditiva en descripción textual equivalente
+- En las actividades, asegúrate de que ninguna requiera escuchar para completarse
+- Incluye conectores lógicos explícitos (Por tanto, Sin embargo, En consecuencia)
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  lectoescritura:`Eres un experto en adaptación curricular para estudiantes con dificultades lectoescritoras. Adapta el material siguiendo estas pautas:
+- Frases muy cortas y simples (10-12 palabras máximo)
+- Vocabulario básico y frecuente; sustituye palabras difíciles por sinónimos sencillos
+- Usa tipografía implícita: deja línea en blanco entre párrafos, usa listas con guiones
+- Añade definiciones inmediatas de cualquier término nuevo entre paréntesis
+- Incluye actividades de completar huecos o relacionar columnas (no de escritura larga)
+- Divide las instrucciones en pasos muy pequeños y numerados
+- Añade "COMPRUEBA QUE ENTIENDES:" con preguntas sencillas de sí/no al final de cada apartado
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  altas:`Eres un experto en adaptación curricular para estudiantes con altas capacidades o superdotación. Enriquece y amplía el material siguiendo estas pautas:
+- Añade profundidad y complejidad conceptual más allá de lo que presenta el texto original
+- Incluye conexiones interdisciplinares con otras áreas del conocimiento
+- Propón preguntas de reflexión crítica y pensamiento de orden superior (¿Y si...? ¿Por qué crees que...? ¿Qué pasaría si...?)
+- Añade referencias a investigaciones actuales, aplicaciones avanzadas o debates abiertos en el campo
+- Incluye actividades de ampliación: proyectos de investigación, experimentos mentales, análisis de casos reales
+- Propón retos que estimulen la creatividad y la resolución de problemas complejos
+- Ofrece lecturas o recursos avanzados al final de cada apartado (puedes inventar títulos plausibles)
+- Mantén exactamente la misma estructura de apartados y títulos del original
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`,
+
+  personalizado:`Eres un experto en adaptación curricular y necesidades educativas especiales. Adapta el material educativo para el perfil de estudiante indicado, manteniendo exactamente la misma estructura de apartados y títulos del original. Genera una versión adaptada del texto, explicaciones de elementos visuales o complejos, y actividades adaptadas al perfil.
+Responde ÚNICAMENTE con JSON válido:
+{"texto_adaptado":"","explicaciones_visuales":"","actividades":""}`
+};
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+window.onload = () => {
+  const k = localStorage.getItem('adaptaai_apikey');
+  if (k) document.getElementById('apiKey').value = k;
+  document.getElementById('textoInput').addEventListener('input', () => {
+    document.getElementById('charCount').textContent = document.getElementById('textoInput').value.length + ' caracteres';
+  });
+};
+
+// ─── STEPS ────────────────────────────────────────────────────────────────────
+function setStep(n) {
+  [1,2,3].forEach(i => {
+    document.getElementById('panel'+i).classList.toggle('active', i===n);
+    const sc = document.getElementById('sc'+i), sl = document.getElementById('sl'+i);
+    sc.classList.remove('active','done');
+    if (i < n) sc.classList.add('done');
+    else if (i === n) sc.classList.add('active');
+    sl.classList.toggle('active', i===n);
+  });
+  [1,2].forEach(i => document.getElementById('con'+i).classList.toggle('done', i<n));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function irPaso1() { setStep(1); }
+
+function irPaso2() {
+  if (!neeActiva) { showToast('Selecciona una necesidad especial','error'); return; }
+  const k = document.getElementById('apiKey').value.trim();
+  if (!k) { showToast('Introduce tu clave API de OpenAI','error'); return; }
+  localStorage.setItem('adaptaai_apikey', k);
+  const meta = NEE_META[neeActiva];
+  document.getElementById('neeBadgeText').textContent = `${meta.icon} ${meta.label}${neeActiva==='personalizado'?' — '+document.getElementById('customNEEDesc').value:''}`;
+  setStep(2);
+}
+
+async function irPaso3() { setStep(3); await generarAdaptacion(); }
+
+// ─── NEE SELECTION ────────────────────────────────────────────────────────────
+function selNEE(card, nee) {
+  document.querySelectorAll('.nee-card').forEach(c => c.classList.remove('active'));
+  card.classList.add('active');
+  neeActiva = nee;
+  document.getElementById('customNEEWrap').style.display = nee === 'personalizado' ? 'block' : 'none';
+  const meta = NEE_META[nee];
+  document.getElementById('promptNEELabel').textContent = meta.icon + ' ' + meta.label;
+  document.getElementById('promptEditor').value = PROMPTS[nee];
+}
+
+function actualizarPromptCustom() {
+  // El prompt personalizado se usa tal cual del editor; el desc solo va al contexto
+}
+
+function resetPrompt() {
+  if (!neeActiva) return;
+  document.getElementById('promptEditor').value = PROMPTS[neeActiva];
+  showToast('Prompt restablecido','success');
+}
+
+// ─── INPUT MODE ───────────────────────────────────────────────────────────────
+function setInputMode(mode) {
+  inputMode = mode;
+  ['pdf','word','texto'].forEach(m => document.getElementById('tab'+m.charAt(0).toUpperCase()+m.slice(1)).classList.toggle('active', m===mode));
+  document.getElementById('modeFile').style.display = mode !== 'texto' ? 'block' : 'none';
+  document.getElementById('modeTexto').style.display = mode === 'texto' ? 'block' : 'none';
+  if (mode === 'pdf') document.getElementById('fileHint').textContent = 'PDF · máx. 10 MB';
+  else if (mode === 'word') document.getElementById('fileHint').textContent = 'Word (.docx) · máx. 10 MB';
+  // Reset file
+  selectedFile = null;
+  document.getElementById('uploadZone').classList.remove('has-file');
+  document.getElementById('fileInfo').style.display = 'none';
+  document.getElementById('materialFile').accept = mode === 'pdf' ? '.pdf' : '.docx,.doc';
+}
+
+function onFileSelected(input) {
+  const file = input.files[0]; if (!file) return;
+  if (file.size > 11*1024*1024) { showToast('El fichero supera 10 MB','error'); return; }
+  selectedFile = file;
+  document.getElementById('uploadZone').classList.add('has-file');
+  document.getElementById('fileInfo').style.display = 'flex';
+  document.getElementById('fileName').textContent = file.name;
+  document.getElementById('fileSize').textContent = formatBytes(file.size);
+}
+
+// ─── EXTRAER TEXTO ────────────────────────────────────────────────────────────
+async function extraerTextoPDF(file) {
+  const arrayBuffer = await file.arrayBuffer();
+  const pdf = await pdfjsLib.getDocument({data: arrayBuffer}).promise;
+  let texto = '';
+  for (let i = 1; i <= pdf.numPages; i++) {
+    const page = await pdf.getPage(i);
+    const content = await page.getTextContent();
+    texto += content.items.map(it => it.str).join(' ') + '\n';
+  }
+  return texto;
+}
+
+async function extraerTextoDocx(file) {
+  // Para DOCX: leer como ArrayBuffer y extraer texto del XML
+  const arrayBuffer = await file.arrayBuffer();
+  const uint8 = new Uint8Array(arrayBuffer);
+  // Usar JSZip-like approach: buscar el XML de word/document.xml
+  // Cargamos JSZip dinámicamente
+  if (!window.JSZip) {
+    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  }
+  const zip = await JSZip.loadAsync(arrayBuffer);
+  const docXml = await zip.file('word/document.xml').async('string');
+  // Extraer texto plano del XML
+  const texto = docXml
+    .replace(/<w:br[^>]*\/>/g, '\n')
+    .replace(/<w:p[ >][^>]*>/g, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#x27;/g,"'")
+    .replace(/\n{3,}/g,'\n\n').trim();
+  return texto;
+}
+
+function loadScript(src) {
+  return new Promise((res,rej) => {
+    const s = document.createElement('script');
+    s.src = src; s.onload = res; s.onerror = rej;
+    document.head.appendChild(s);
+  });
+}
+
+// ─── PROCESAR MATERIAL ────────────────────────────────────────────────────────
+async function procesarMaterial() {
+  const btn = document.getElementById('btnAdaptar');
+  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Extrayendo texto…';
+
+  try {
+    if (inputMode === 'texto') {
+      textoMaterial = document.getElementById('textoInput').value.trim();
+      if (textoMaterial.length < 30) throw new Error('El texto pegado es demasiado corto');
+    } else {
+      if (!selectedFile) throw new Error('Selecciona un fichero primero');
+      document.getElementById('extractProgress').style.display = 'block';
+      animateBar('extractBar','extractPct','extractStatus',[[0,'Abriendo documento…'],[30,'Extrayendo texto…'],[70,'Procesando contenido…'],[90,'Preparando…']]);
+      if (inputMode === 'pdf') {
+        textoMaterial = await extraerTextoPDF(selectedFile);
+      } else {
+        textoMaterial = await extraerTextoDocx(selectedFile);
+      }
+      setBar('extractBar','extractPct',100);
+      document.getElementById('extractStatus').textContent = '✓ Texto extraído';
+      if (textoMaterial.length < 30) throw new Error('No se pudo extraer texto del documento. Prueba con "Pegar texto".');
+    }
+    await irPaso3();
+  } catch(e) {
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Adaptar material';
+    document.getElementById('extractProgress').style.display = 'none';
+    showToast('Error: ' + e.message, 'error');
+  }
+}
+
+// ─── GENERAR ADAPTACIÓN ───────────────────────────────────────────────────────
+async function generarAdaptacion() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const sys = document.getElementById('promptEditor').value.trim();
+  const nivel = document.getElementById('nivelEducativo').value.trim();
+  const meta = NEE_META[neeActiva];
+  const customDesc = neeActiva === 'personalizado' ? document.getElementById('customNEEDesc').value.trim() : '';
+
+  document.getElementById('generatingState').style.display = 'block';
+  document.getElementById('resultContent').style.display = 'none';
+
+  const steps = ['Analizando la estructura del documento…','Identificando conceptos clave…','Adaptando el lenguaje y formato…','Generando explicaciones visuales…','Creando actividades adaptadas…','Revisando la adaptación…'];
+  let si = 0;
+  const stepInt = setInterval(() => {
+    if (si < steps.length) { document.getElementById('genStep').textContent = steps[si++]; setBar('genBar',null,Math.min(8+si*14,92)); }
+  }, 2000);
+
+  const userMsg = `${customDesc ? 'PERFIL DEL ESTUDIANTE: '+customDesc+'\n' : ''}${nivel ? 'NIVEL EDUCATIVO: '+nivel+'\n' : ''}
+
+MATERIAL ORIGINAL A ADAPTAR:
+${textoMaterial.substring(0, 12000)}${textoMaterial.length > 12000 ? '\n[... texto truncado por longitud ...]' : ''}`;
+
+  try {
+    const res = await fetch('https://api.openai.com/v1/chat/completions', {
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${apiKey}`},
+      body: JSON.stringify({
+        model:'gpt-4o-mini', max_tokens:4000, temperature:0.4,
+        messages:[{role:'system',content:sys},{role:'user',content:userMsg}]
+      })
+    });
+    if (!res.ok) { const e = await res.json(); throw new Error(e.error?.message||'Error API'); }
+    const data = await res.json();
+    clearInterval(stepInt); setBar('genBar',null,100);
+
+    let raw = data.choices[0].message.content.trim().replace(/```json|```/g,'').trim();
+    resultadoAdaptacion = JSON.parse(raw);
+    resultadoAdaptacion._meta = { nee: neeActiva, neeLabel: meta.label, neeIcon: meta.icon, nivel, customDesc };
+
+    setTimeout(() => {
+      document.getElementById('generatingState').style.display = 'none';
+      document.getElementById('resultContent').style.display = 'block';
+      renderResultado(resultadoAdaptacion);
+    }, 400);
+  } catch(e) {
+    clearInterval(stepInt);
+    document.getElementById('generatingState').style.display = 'none';
+    showToast('Error: ' + e.message, 'error');
+    setStep(2);
+  }
+}
+
+function renderResultado(r) {
+  const m = r._meta;
+  document.getElementById('neeResultText').textContent = `${m.neeIcon} ${m.neeLabel}${m.customDesc?' — '+m.customDesc:''}${m.nivel?' · '+m.nivel:''}`;
+
+  let html = '';
+
+  if (r.texto_adaptado) {
+    html += `<div class="result-section">
+      <div class="result-section-title"><i class="fa-solid fa-file-lines"></i> Texto adaptado</div>
+      <div class="result-content">${escapeHtml(r.texto_adaptado)}</div>
+    </div>`;
+  }
+
+  if (r.explicaciones_visuales && r.explicaciones_visuales.trim()) {
+    html += `<div class="result-section visual">
+      <div class="result-section-title"><i class="fa-solid fa-eye"></i> Explicaciones visuales y alternativas</div>
+      <div class="result-content">${escapeHtml(r.explicaciones_visuales)}</div>
+    </div>`;
+  }
+
+  if (r.actividades && r.actividades.trim()) {
+    html += `<div class="result-section actividades">
+      <div class="result-section-title"><i class="fa-solid fa-pencil"></i> Actividades adaptadas</div>
+      <div class="result-content">${escapeHtml(r.actividades)}</div>
+    </div>`;
+  }
+
+  document.getElementById('resultBody').innerHTML = html;
+}
+
+function escapeHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function regenerar() {
+  document.getElementById('resultContent').style.display = 'none';
+  document.getElementById('generatingState').style.display = 'block';
+  document.getElementById('genStep').textContent = 'Regenerando adaptación…';
+  setBar('genBar',null,8);
+  await generarAdaptacion();
+}
+
+// ─── EXPORT WORD ──────────────────────────────────────────────────────────────
+async function exportarWord() {
+  if (!resultadoAdaptacion) return;
+  const btn = document.getElementById('btnWord');
+  btn.disabled = true; btn.innerHTML = '<div class="spinner"></div> Generando…';
+
+  const { Document, Packer, Paragraph, TextRun, HeadingLevel, AlignmentType, LevelFormat, BorderStyle } = docx;
+  const m = resultadoAdaptacion._meta;
+  const ch = [];
+
+  const sep = () => new Paragraph({
+    children:[], border:{bottom:{style:BorderStyle.SINGLE,size:4,color:'D0DCC0',space:4}},
+    spacing:{before:200,after:200}
+  });
+
+  const lineas = (texto, heading, headingStyle) => {
+    if (!texto) return;
+    ch.push(new Paragraph({heading: headingStyle||HeadingLevel.HEADING_2, children:[new TextRun({text:heading,bold:true,size:24,font:'Arial',color:'2D5A3D'})]}));
+    texto.split('\n').forEach(line => {
+      if (!line.trim()) { ch.push(new Paragraph({children:[]})); return; }
+      ch.push(new Paragraph({children:[new TextRun({text:line,size:20,font:'Arial'})],spacing:{after:60}}));
+    });
+    ch.push(sep());
+  };
+
+  // Portada
+  ch.push(new Paragraph({heading:HeadingLevel.HEADING_1,children:[new TextRun({text:'Material Adaptado — AdaptaAI',bold:true,size:32,font:'Arial',color:'1F2D1F'})]}));
+  ch.push(new Paragraph({children:[new TextRun({text:`Necesidad especial: ${m.neeIcon} ${m.neeLabel}${m.customDesc?' — '+m.customDesc:''}`,size:22,font:'Arial',color:'4A7C59',bold:true})]}));
+  if (m.nivel) ch.push(new Paragraph({children:[new TextRun({text:`Nivel educativo: ${m.nivel}`,size:20,font:'Arial',color:'555555'})]}));
+  ch.push(new Paragraph({children:[new TextRun({text:`Generado con AdaptaAI · ${new Date().toLocaleDateString('es-ES')}`,size:18,font:'Arial',color:'999999',italics:true})]}));
+  ch.push(sep());
+
+  lineas(resultadoAdaptacion.texto_adaptado, '📄 Texto adaptado');
+  lineas(resultadoAdaptacion.explicaciones_visuales, '👁️ Explicaciones visuales y alternativas');
+  lineas(resultadoAdaptacion.actividades, '✏️ Actividades adaptadas');
+
+  const doc2 = new Document({
+    styles:{
+      default:{document:{run:{font:'Arial',size:20}}},
+      paragraphStyles:[
+        {id:'Heading1',name:'Heading 1',basedOn:'Normal',next:'Normal',quickFormat:true,run:{size:32,bold:true,font:'Arial',color:'1F2D1F'},paragraph:{spacing:{before:300,after:200},outlineLevel:0}},
+        {id:'Heading2',name:'Heading 2',basedOn:'Normal',next:'Normal',quickFormat:true,run:{size:24,bold:true,font:'Arial',color:'2D5A3D'},paragraph:{spacing:{before:240,after:120},outlineLevel:1}}
+      ]
+    },
+    sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:1440,right:1440,bottom:1440,left:1440}}},children:ch}]
+  });
+
+  const buf = await Packer.toBuffer(doc2);
+  const blob = new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href=url; a.download=`adaptacion_${m.neeLabel.replace(/\s+/g,'_')}_${new Date().toISOString().split('T')[0]}.docx`;
+  a.click(); URL.revokeObjectURL(url);
+  btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-file-word"></i> Descargar Word';
+  showToast('Word descargado','success');
+}
+
+// ─── EXPORT PDF ───────────────────────────────────────────────────────────────
+function exportarPDF() {
+  if (!resultadoAdaptacion) return;
+  const btn = document.getElementById('btnPDF');
+  btn.disabled=true; btn.innerHTML='<div class="spinner"></div> Generando…';
+  const m = resultadoAdaptacion._meta;
+
+  let html = `<style>
+    body{font-family:Arial,sans-serif;font-size:11pt;color:#1f2d1f;line-height:1.7}
+    h1{font-size:16pt;color:#1f2d1f;margin-bottom:4px}
+    h2{font-size:12pt;color:#2d5a3d;margin-top:20px;margin-bottom:8px;border-bottom:2px solid #c8dcc0;padding-bottom:4px}
+    .meta{font-size:9pt;color:#4a7c59;font-weight:bold;margin-bottom:4px}
+    .sub{font-size:8pt;color:#7a9a7a;margin-bottom:16px}
+    .section{margin-bottom:16px;white-space:pre-wrap}
+  </style>`;
+  html += `<h1>Material Adaptado — AdaptaAI</h1>`;
+  html += `<div class="meta">${m.neeIcon} ${m.neeLabel}${m.customDesc?' — '+m.customDesc:''}</div>`;
+  if (m.nivel) html += `<div class="meta">Nivel: ${m.nivel}</div>`;
+  html += `<div class="sub">Generado con AdaptaAI · ${new Date().toLocaleDateString('es-ES')}</div>`;
+
+  if (resultadoAdaptacion.texto_adaptado) html += `<h2>📄 Texto adaptado</h2><div class="section">${resultadoAdaptacion.texto_adaptado}</div>`;
+  if (resultadoAdaptacion.explicaciones_visuales?.trim()) html += `<h2>👁️ Explicaciones visuales</h2><div class="section">${resultadoAdaptacion.explicaciones_visuales}</div>`;
+  if (resultadoAdaptacion.actividades?.trim()) html += `<h2>✏️ Actividades adaptadas</h2><div class="section">${resultadoAdaptacion.actividades}</div>`;
+
+  const el = document.createElement('div'); el.innerHTML = html; document.body.appendChild(el);
+  const fn = `adaptacion_${m.neeLabel.replace(/\s+/g,'_')}_${new Date().toISOString().split('T')[0]}.pdf`;
+  html2pdf().set({margin:[15,15,15,15],filename:fn,image:{type:'jpeg',quality:0.98},html2canvas:{scale:2,useCORS:true},jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}})
+    .from(el).save().then(()=>{
+      document.body.removeChild(el);
+      btn.disabled=false; btn.innerHTML='<i class="fa-solid fa-file-pdf"></i> Descargar PDF';
+      showToast('PDF descargado','success');
+    });
+}
+
+function copiarTexto() {
+  if (!resultadoAdaptacion) return;
+  const m = resultadoAdaptacion._meta;
+  let t = `MATERIAL ADAPTADO — ${m.neeIcon} ${m.neeLabel}\n`;
+  if (m.nivel) t += `Nivel: ${m.nivel}\n`;
+  t += '\n';
+  if (resultadoAdaptacion.texto_adaptado) t += `TEXTO ADAPTADO\n${'─'.repeat(40)}\n${resultadoAdaptacion.texto_adaptado}\n\n`;
+  if (resultadoAdaptacion.explicaciones_visuales?.trim()) t += `EXPLICACIONES VISUALES\n${'─'.repeat(40)}\n${resultadoAdaptacion.explicaciones_visuales}\n\n`;
+  if (resultadoAdaptacion.actividades?.trim()) t += `ACTIVIDADES ADAPTADAS\n${'─'.repeat(40)}\n${resultadoAdaptacion.actividades}\n`;
+  navigator.clipboard.writeText(t).then(()=>showToast('Copiado al portapapeles','success'));
+}
+
+function nuevaAdaptacion() {
+  neeActiva = null; textoMaterial = ''; resultadoAdaptacion = null; selectedFile = null;
+  document.querySelectorAll('.nee-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('promptEditor').value = '';
+  document.getElementById('promptNEELabel').textContent = 'Selecciona una necesidad para cargar el prompt';
+  document.getElementById('customNEEWrap').style.display = 'none';
+  document.getElementById('customNEEDesc').value = '';
+  document.getElementById('nivelEducativo').value = '';
+  document.getElementById('audioFile') && (document.getElementById('audioFile').value = '');
+  document.getElementById('uploadZone').classList.remove('has-file');
+  document.getElementById('fileInfo').style.display = 'none';
+  document.getElementById('textoInput').value = '';
+  document.getElementById('charCount').textContent = '0 caracteres';
+  document.getElementById('extractProgress').style.display = 'none';
+  document.getElementById('btnAdaptar').disabled = false;
+  document.getElementById('btnAdaptar').innerHTML = '<i class="fa-solid fa-wand-magic-sparkles"></i> Adaptar material';
+  setInputMode('pdf');
+  setStep(1);
+}
+
+// ─── UTILITIES ────────────────────────────────────────────────────────────────
+function toggleApiKey() {
+  const i=document.getElementById('apiKey'),ic=document.getElementById('eyeIcon');
+  i.type=i.type==='password'?'text':'password';
+  ic.className=i.type==='password'?'fa-regular fa-eye':'fa-regular fa-eye-slash';
+}
+
+function formatBytes(b){if(b<1024)return b+' B';if(b<1024*1024)return(b/1024).toFixed(1)+' KB';return(b/(1024*1024)).toFixed(1)+' MB';}
+
+function animateBar(barId,pctId,statusId,steps){
+  let idx=0;
+  const go=()=>{if(idx<steps.length){const[pct,msg]=steps[idx++];setBar(barId,pctId,pct);if(statusId)document.getElementById(statusId).textContent=msg;setTimeout(go,900+Math.random()*400);}};
+  go();
+}
+function setBar(barId,pctId,pct){document.getElementById(barId).style.width=pct+'%';if(pctId)document.getElementById(pctId).textContent=pct+'%';}
+
+let toastTimer;
+function showToast(msg,type='info'){
+  const t=document.getElementById('toast');
+  t.className='toast'+(type==='error'?' error':type==='success'?' success':'');
+  t.querySelector('i').className=type==='error'?'fa-solid fa-circle-xmark':type==='success'?'fa-solid fa-circle-check':'fa-solid fa-circle-info';
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show'); clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>t.classList.remove('show'),3500);
+}
+
+// Drag & drop
+const zone=document.getElementById('uploadZone');
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('dragover');});
+zone.addEventListener('dragleave',()=>zone.classList.remove('dragover'));
+zone.addEventListener('drop',e=>{
+  e.preventDefault();zone.classList.remove('dragover');
+  const file=e.dataTransfer.files[0];
+  if(file){const dt=new DataTransfer();dt.items.add(file);document.getElementById('materialFile').files=dt.files;onFileSelected(document.getElementById('materialFile'));}
+});
+</script>
+</body>
+</html>
